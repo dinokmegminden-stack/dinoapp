@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 karácsony sorsolás – Dínók Meg Minden</title>
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font: 16px/1.5 system-ui, sans-serif;
+    color: #FEFAE0; background: linear-gradient(#001219, #005f73);
+    display: flex; justify-content: center; padding: 32px 16px;
+  }
+  main { width: 100%; max-width: 460px; }
+  h1 { color: #ee9b00; text-align: center; font-size: 30px; margin: 0 0 8px; }
+  .lead { text-align: center; opacity: .8; margin: 0 0 20px; }
+  img { display: block; width: 100%; max-width: 300px; margin: 0 auto 24px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  form { display: grid; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 14px; opacity: .9; }
+  input[type=text], input[type=email], input[type=tel] {
+    font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(254,250,224,.25);
+    background: rgba(0,18,25,.5); color: #FEFAE0;
+  }
+  input:focus-visible { outline: 2px solid #ee9b00; outline-offset: 1px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  .check input { margin-top: 3px; }
+  button {
+    font: inherit; font-weight: 800; padding: 14px; border: 0; border-radius: 8px;
+    background: #ee9b00; color: #001219; cursor: pointer; margin-top: 8px;
+  }
+  button:disabled { opacity: .5; cursor: wait; }
+  #msg { text-align: center; min-height: 1.5em; }
+  #msg.err { color: #ff8a80; }
+  .done { text-align: center; font-size: 20px; color: #ee9b00; }
+  small { display: block; opacity: .6; font-size: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 2026 karácsony sorsolás</h1>
+  <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b></p>
+  <img src="/sorsolas-konyv.png" alt="Gyerek dinoszaurusz és ősállat enciklopédia – könyvborító">
+
+  <form id="f">
+    <label>Név <input type="text" name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
+    <label>Email cím <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label>Telefonszám <input type="tel" name="phone" required pattern="\+?[0-9 ()/\-]{6,20}" placeholder="+36 30 123 4567" autocomplete="tel"></label>
+    <div class="row">
+      <label>Irányítószám <input type="text" name="zip" required pattern="[0-9]{4}" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label>
+      <label>Város <input type="text" name="city" required minlength="2" maxlength="100" autocomplete="address-level2"></label>
+    </div>
+    <div class="row" style="grid-template-columns: 2fr 1fr">
+      <label>Utca <input type="text" name="street" required minlength="2" maxlength="150" autocomplete="address-line1"></label>
+      <label>Házszám <input type="text" name="house_number" required maxlength="30"></label>
+    </div>
+    <label class="check"><input type="checkbox" required> Elmúltam 18 éves, vagy a szülőm/gondviselőm tölti ki helyettem.</label>
+    <label class="check"><input type="checkbox" required> Hozzájárulok, hogy a megadott adataimat a Dínók Meg Minden kizárólag a sorsolás lebonyolítására és a nyeremény postázására használja, és a sorsolás után legkésőbb 30 nappal törölje. Törlést bármikor kérhetek: dinokmegminden@gmail.com</label>
+    <button id="b">Jelentkezem</button>
+    <p id="msg" role="status"></p>
+  </form>
+  <small>Egy email címmel egyszer lehet jelentkezni. A nyertest emailben értesítjük.</small>
+</main>
+<script>
+  const URL_ = 'https://thkptqzsamarpgihfkim.supabase.co/rest/v1/giveaway_entries';
+  const KEY = 'sb_publishable_pmrqBop2xy-A7CoWVykktQ_0f_Q1ebW';
+  const f = document.getElementById('f'), b = document.getElementById('b'), msg = document.getElementById('msg');
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
+    data.email = data.email.toLowerCase();
+    b.disabled = true; msg.className = ''; msg.textContent = 'Küldés…';
+    try {
+      const res = await fetch(URL_, {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        f.outerHTML = '<p class="done">Köszönjük, sikeresen jelentkeztél! 🦖🎁<br>Sok szerencsét!</p>';
+        return;
+      }
+      msg.className = 'err';
+      msg.textContent = res.status === 409 ? 'Ezzel az email címmel már jelentkeztél.' : 'Hiba történt, kérlek ellenőrizd az adatokat, és próbáld újra.';
+    } catch {
+      msg.className = 'err'; msg.textContent = 'Nincs kapcsolat, próbáld újra.';
+    }
+    b.disabled = false;
+  });
+</script>
+</body>
+</html>
