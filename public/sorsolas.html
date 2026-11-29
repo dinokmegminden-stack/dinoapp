@@ -46,7 +46,7 @@
   <form id="f">
     <label>Név <input type="text" name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
     <label>Email cím <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
-    <label>Telefonszám <input type="tel" name="phone" required pattern="\+?[0-9 ()/\-]{6,20}" placeholder="+36 30 123 4567" autocomplete="tel"></label>
+    <label>Telefonszám <input type="tel" name="phone" required pattern="\+?[0-9 \(\)\/\-]{6,20}" title="Legalább 6 számjegy, pl. +36 30 123 4567" placeholder="+36 30 123 4567" autocomplete="tel"></label>
     <div class="row">
       <label>Irányítószám <input type="text" name="zip" required pattern="[0-9]{4}" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label>
       <label>Város <input type="text" name="city" required minlength="2" maxlength="100" autocomplete="address-level2"></label>
@@ -87,7 +87,7 @@
         return;
       }
       msg.className = 'err';
-      msg.textContent = res.status === 409 ? 'Ezzel az email címmel már jelentkeztél.' : 'Hiba történt, kérlek ellenőrizd az adatokat, és próbáld újra.';
+      msg.textContent = res.status === 409 ? 'Ezzel az email címmel már jelentkeztél.' : res.status === 400 ? 'Valamelyik mező formátuma hibás (pl. a telefonszám). Kérlek ellenőrizd!' : 'Hiba történt, kérlek próbáld újra.';
     } catch {
       msg.className = 'err'; msg.textContent = 'Nincs kapcsolat, próbáld újra.';
     }
