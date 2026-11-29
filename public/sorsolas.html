@@ -40,7 +40,7 @@
 <body>
 <main>
   <h1>🎄 2026 karácsony sorsolás</h1>
-  <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b></p>
+  <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b><br>3 könyvet sorsolunk ki. Jelentkezni <b>2026. december 4-ig</b> lehet, a sorsolás <b>december 6-án</b> lesz.</p>
   <img src="/sorsolas-konyv.png" alt="Gyerek dinoszaurusz és ősállat enciklopédia – könyvborító">
 
   <form id="f">
@@ -60,12 +60,16 @@
     <button id="b">Jelentkezem</button>
     <p id="msg" role="status"></p>
   </form>
-  <small>Egy email címmel egyszer lehet jelentkezni. A nyertest emailben értesítjük.</small>
+  <small>Egy email címmel egyszer lehet jelentkezni. A nyerteseket emailben értesítjük, a könyvet Foxposttal küldjük.</small>
 </main>
 <script>
   const URL_ = 'https://thkptqzsamarpgihfkim.supabase.co/rest/v1/giveaway_entries';
   const KEY = 'sb_publishable_pmrqBop2xy-A7CoWVykktQ_0f_Q1ebW';
   const f = document.getElementById('f'), b = document.getElementById('b'), msg = document.getElementById('msg');
+  // Határidő: dec 4. vége magyar idő szerint. A szerveroldali zárás az RLS policy-ban van.
+  if (Date.now() >= Date.parse('2026-12-05T00:00:00+01:00')) {
+    f.outerHTML = '<p class="done">A jelentkezés lezárult. Köszönjük, hogy ennyien jelentkeztetek! 🦖</p>';
+  }
 
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
