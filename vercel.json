@@ -5,6 +5,7 @@
     { "source": "/_expo/(.*)", "destination": "/_expo/$1" },
     { "source": "/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/favicon.ico", "destination": "/favicon.ico" },
+    { "source": "/sorsolas/", "destination": "/sorsolas.html" },
     { "source": "/sorsolas", "destination": "/sorsolas.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
