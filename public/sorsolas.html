@@ -17,14 +17,17 @@
   .lead { text-align: center; opacity: .8; margin: 0 0 20px; }
   img { display: block; width: 100%; max-width: 300px; margin: 0 auto 24px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
   form { display: grid; gap: 12px; }
-  .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: start; }
   label { display: grid; gap: 4px; font-size: 14px; opacity: .9; }
   input[type=text], input[type=email], input[type=tel] {
     font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(254,250,224,.25);
     background: rgba(0,18,25,.5); color: #FEFAE0;
   }
   input:focus-visible { outline: 2px solid #ee9b00; outline-offset: 1px; }
-  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+  .ferr { color: #ff8a80; font-size: 13px; }
+  .check .ferr { flex-basis: 100%; }
+  input[aria-invalid] { border-color: #ff8a80; }
+  .check { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; font-size: 13px; }
   .check input { margin-top: 3px; }
   button {
     font: inherit; font-weight: 800; padding: 14px; border: 0; border-radius: 8px;
@@ -43,24 +46,29 @@
   <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b><br>3 könyvet sorsolunk ki. Jelentkezni <b>2026. december 4-ig</b> lehet, a sorsolás <b>december 6-án</b> lesz.</p>
   <img src="/sorsolas-konyv.png" alt="Gyerek dinoszaurusz és ősállat enciklopédia – könyvborító">
 
-  <form id="f">
-    <label>Név <input type="text" name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
-    <label>Email cím <input type="email" name="email" required maxlength="200" autocomplete="email"></label>
-    <label>Telefonszám <input type="tel" name="phone" required pattern="\+?[0-9 \(\)\/\-]{6,20}" title="Legalább 6 számjegy, pl. +36 30 123 4567" placeholder="+36 30 123 4567" autocomplete="tel"></label>
+  <form id="f" novalidate>
+    <label>Név <input type="text" name="name" maxlength="100" autocomplete="name"></label>
+    <label>Email cím <input type="email" name="email" maxlength="200" autocomplete="email"></label>
+    <label>Telefonszám <input type="tel" name="phone" maxlength="20" placeholder="+36 30 123 4567" autocomplete="tel"></label>
+    <label>Ország <input type="text" name="country" list="countries" value="Magyarország" maxlength="60" autocomplete="country-name"></label>
+    <datalist id="countries">
+      <option>Magyarország</option><option>Románia</option><option>Szlovákia</option><option>Szerbia</option>
+      <option>Ukrajna</option><option>Horvátország</option><option>Ausztria</option><option>Szlovénia</option>
+    </datalist>
     <div class="row">
-      <label>Irányítószám <input type="text" name="zip" required pattern="[0-9]{4}" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label>
-      <label>Város <input type="text" name="city" required minlength="2" maxlength="100" autocomplete="address-level2"></label>
+      <label>Irányítószám <input type="text" name="zip" maxlength="10" autocomplete="postal-code"></label>
+      <label>Város <input type="text" name="city" maxlength="100" autocomplete="address-level2"></label>
     </div>
     <div class="row" style="grid-template-columns: 2fr 1fr">
-      <label>Utca <input type="text" name="street" required minlength="2" maxlength="150" autocomplete="address-line1"></label>
-      <label>Házszám <input type="text" name="house_number" required maxlength="30"></label>
+      <label>Utca <input type="text" name="street" maxlength="150" autocomplete="address-line1"></label>
+      <label>Házszám <input type="text" name="house_number" maxlength="30"></label>
     </div>
-    <label class="check"><input type="checkbox" required> Elmúltam 18 éves, vagy a szülőm/gondviselőm tölti ki helyettem.</label>
-    <label class="check"><input type="checkbox" required> Hozzájárulok, hogy a megadott adataimat a Dínók Meg Minden kizárólag a sorsolás lebonyolítására és a nyeremény postázására használja, és a sorsolás után legkésőbb 30 nappal törölje. Törlést bármikor kérhetek: dinokmegminden@gmail.com</label>
+    <label class="check"><input type="checkbox" name="age_ok"> Elmúltam 18 éves, vagy a szülőm/gondviselőm tölti ki helyettem.</label>
+    <label class="check"><input type="checkbox" name="consent"> Hozzájárulok, hogy a megadott adataimat a Dínók Meg Minden kizárólag a sorsolás lebonyolítására és a nyeremény postázására használja, és a sorsolás után legkésőbb 30 nappal törölje. Törlést bármikor kérhetek: dinokmegminden@gmail.com</label>
     <button id="b">Jelentkezem</button>
     <p id="msg" role="status"></p>
   </form>
-  <small>Egy email címmel egyszer lehet jelentkezni. A nyerteseket emailben értesítjük, a könyvet Foxposttal küldjük.</small>
+  <small>Egy email címmel egyszer lehet jelentkezni. A nyerteseket emailben értesítjük. Magyarországra Foxposttal, külföldre postán küldjük a könyvet.</small>
 </main>
 <script>
   const URL_ = 'https://thkptqzsamarpgihfkim.supabase.co/rest/v1/giveaway_entries';
@@ -71,10 +79,58 @@
     f.outerHTML = '<p class="done">A jelentkezés lezárult. Köszönjük, hogy ennyien jelentkeztetek! 🦖</p>';
   }
 
+  // Irányítószám hossza országonként; ismeretlen országnál 3–10 karakter (betű/szám).
+  const ZIP_DIGITS = { 'magyarország': 4, 'ausztria': 4, 'szlovénia': 4, 'szlovákia': 5, 'szerbia': 5, 'ukrajna': 5, 'horvátország': 5, 'románia': 6 };
+
+  // Mezőnkénti ellenőrzés: hibaszöveg vagy ''. A DB CHECK-ek ugyanezt kényszerítik ki.
+  const CHECKS = {
+    name: (v) => v.length >= 2 ? '' : 'Add meg a neved.',
+    email: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? '' : 'Hibás email cím. Példa: nev@gmail.com',
+    phone: (v) => /^\+?[0-9 ()\/-]{6,20}$/.test(v) && v.replace(/\D/g, '').length >= 6 ? ''
+      : 'Hibás telefonszám: legalább 6 számjegy kell. Példa: +36 30 123 4567 vagy +40 712 345 678',
+    country: (v) => v.length >= 2 ? '' : 'Add meg az országot.',
+    zip: (v, d) => {
+      const n = ZIP_DIGITS[d.country.toLowerCase()];
+      if (n) return new RegExp('^[0-9]{' + n + '}$').test(v) ? '' : `Hibás irányítószám: ${d.country} esetén ${n} számjegyből áll.`;
+      return /^[0-9A-Za-z -]{3,10}$/.test(v) ? '' : 'Hibás irányítószám (3–10 karakter).';
+    },
+    city: (v) => v.length >= 2 ? '' : 'Add meg a várost.',
+    street: (v) => v.length >= 2 ? '' : 'Add meg az utcát.',
+    house_number: (v) => v.length >= 1 ? '' : 'Add meg a házszámot.',
+  };
+
+  function showError(input, text) {
+    const label = input.closest('label');
+    label.querySelector('.ferr')?.remove();
+    input.toggleAttribute('aria-invalid', !!text);
+    if (text) label.insertAdjacentHTML('beforeend', '<span class="ferr"></span>'), label.querySelector('.ferr').textContent = text;
+  }
+  f.addEventListener('input', (e) => showError(e.target, ''));
+
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const data = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
+    const data = {};
+    for (const name of Object.keys(CHECKS)) data[name] = f.elements[name].value.trim();
     data.email = data.email.toLowerCase();
+    if (ZIP_DIGITS[data.country.toLowerCase()]) data.zip = data.zip.replace(/\s/g, '');
+
+    let first = null;
+    for (const [name, check] of Object.entries(CHECKS)) {
+      const err = check(data[name], data);
+      showError(f.elements[name], err);
+      if (err && !first) first = f.elements[name];
+    }
+    for (const name of ['age_ok', 'consent']) {
+      const err = f.elements[name].checked ? '' : 'A jelentkezéshez be kell pipálnod.';
+      showError(f.elements[name], err);
+      if (err && !first) first = f.elements[name];
+    }
+    if (first) {
+      first.focus();
+      msg.className = 'err'; msg.textContent = 'Kérlek javítsd a pirossal jelölt mezőket.';
+      return;
+    }
+
     b.disabled = true; msg.className = ''; msg.textContent = 'Küldés…';
     try {
       const res = await fetch(URL_, {
@@ -87,7 +143,7 @@
         return;
       }
       msg.className = 'err';
-      msg.textContent = res.status === 409 ? 'Ezzel az email címmel már jelentkeztél.' : res.status === 400 ? 'Valamelyik mező formátuma hibás (pl. a telefonszám). Kérlek ellenőrizd!' : 'Hiba történt, kérlek próbáld újra.';
+      msg.textContent = res.status === 409 ? 'Ezzel az email címmel már jelentkeztél.' : 'Hiba történt, kérlek próbáld újra.';
     } catch {
       msg.className = 'err'; msg.textContent = 'Nincs kapcsolat, próbáld újra.';
     }
