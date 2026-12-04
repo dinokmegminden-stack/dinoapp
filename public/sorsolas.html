@@ -14,7 +14,8 @@
   }
   main { width: 100%; max-width: 460px; }
   h1 { color: #ee9b00; text-align: center; font-size: 30px; margin: 0 0 8px; }
-  .lead { text-align: center; opacity: .8; margin: 0 0 20px; }
+  .lead { text-align: center; opacity: .8; margin: 0 0 12px; }
+  .deadline { text-align: center; font-size: 24px; font-weight: 800; color: #ee9b00; margin: 0 0 20px; }
   img { display: block; width: 100%; max-width: 300px; margin: 0 auto 24px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
   form { display: grid; gap: 12px; }
   .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: start; }
@@ -43,7 +44,8 @@
 <body>
 <main>
   <h1>🎄 2026 karácsony sorsolás</h1>
-  <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b><br>3 könyvet sorsolunk ki. Jelentkezni <b>2026. december 4-ig</b> lehet, a sorsolás <b>december 6-án</b> lesz.</p>
+  <p class="lead">Jelentkezz, és nyerd meg a <b>Gyerek dinoszaurusz és ősállat enciklopédiát!</b><br>3 könyvet sorsolunk ki, a sorsolás <b>december 6-án</b> lesz.</p>
+  <p class="deadline">Jelentkezés: <b>december 5. 12:00-ig</b></p>
   <img src="/sorsolas-konyv.png" alt="Gyerek dinoszaurusz és ősállat enciklopédia – könyvborító">
 
   <form id="f" novalidate>
@@ -74,8 +76,8 @@
   const URL_ = 'https://thkptqzsamarpgihfkim.supabase.co/rest/v1/giveaway_entries';
   const KEY = 'sb_publishable_pmrqBop2xy-A7CoWVykktQ_0f_Q1ebW';
   const f = document.getElementById('f'), b = document.getElementById('b'), msg = document.getElementById('msg');
-  // Határidő: dec 4. vége magyar idő szerint. A szerveroldali zárás az RLS policy-ban van.
-  if (Date.now() >= Date.parse('2026-12-05T00:00:00+01:00')) {
+  // Határidő: dec 5. 12:00 magyar idő szerint. A szerveroldali zárás az RLS policy-ban van.
+  if (Date.now() >= Date.parse('2026-12-05T12:00:00+01:00')) {
     f.outerHTML = '<p class="done">A jelentkezés lezárult. Köszönjük, hogy ennyien jelentkeztetek! 🦖</p>';
   }
 
